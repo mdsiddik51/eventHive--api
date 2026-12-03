@@ -1,13 +1,13 @@
-class ApiResponse<T> {
+class ApiResponse<T = null> {
     public statusCode: number;
     public success: boolean;
     public message: string;
-    public data: T;
+    public data: T | null;
 
     constructor(
         statusCode: number,
         message: string = "Success",
-        data: T,
+        data: T | null = null
     ) {
         this.statusCode = statusCode;
         this.data = data;

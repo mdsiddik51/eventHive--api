@@ -1,10 +1,9 @@
-import jwt, { JwtPayload } from "jsonwebtoken";
+import jwt, { JwtPayload, SignOptions } from "jsonwebtoken";
 import { pool } from "../../config/db"
 import ApiError from "../../utils/apiError";
 import { ComparePassword, HashPassword } from "../../utils/password.helpers";
 import { User } from "./auth.types";
 import config from "../../config/env";
-import { stringify } from "node:querystring";
 
 
 const RegistrationUserinDB = async (payload: User) => {
@@ -34,24 +33,30 @@ const LoginUser = async (Payload: User) => {
         `, [email]
     );
     if (user.rowCount === 0) {
-        throw new ApiError(401 , "Invalid Credential !!");
+        throw new ApiError(401, "Invalid Credential !!");
     };
     const dbPassword = user.rows[0].password;
     const PasswordCompare = await ComparePassword(password, dbPassword);
     if (!PasswordCompare) {
-        throw new ApiError(401 , "Invalid Credential !!");
+        throw new ApiError(401, "Invalid Credential !!");
     }
     const userInfo = user.rows[0];
-    const jwtPayload : JwtPayload = {
+    const jwtPayload: JwtPayload = {
         id: userInfo.id,
         email: userInfo.email,
         role: userInfo.role,
     };
-    const Token = jwt.sign(jwtPayload, config.jwtSecret, { expiresIn: "7d"});
-    const { password: _, ...safeUser } = userInfo;
-    return  {Token , user : safeUser} ;
-};
 
+    const options: SignOptions = {
+        expiresIn: config.jwtExpiresIn as NonNullable<
+            SignOptions["expiresIn"]
+        >
+    };
+
+    const Token = jwt.sign(jwtPayload, config.jwtSecret, options);
+    const { password: _, ...safeUser } = userInfo;
+    return { Token, user: safeUser };
+};
 export const authService = {
     RegistrationUserinDB,
     LoginUser,
