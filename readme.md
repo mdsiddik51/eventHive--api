@@ -184,4 +184,5 @@ src/
 └── server.ts        # Application entry point
 ```
 
-
+---
+Live Url --> https://eventhive-eosin.vercel.app
